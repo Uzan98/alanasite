@@ -7,7 +7,8 @@
     "start": "node server.js",
     "dev": "node server.js",
     "set-password": "node scripts/set-admin-password.js",
-    "generate-blog": "node scripts/generate-blog-pages.js"
+    "generate-blog": "node scripts/generate-blog-pages.js",
+    "optimize-images": "node scripts/optimize-images.js"
   },
   "dependencies": {
     "bcrypt": "^5.1.1",
@@ -17,9 +18,13 @@
     "express-rate-limit": "^7.3.1",
     "express-session": "^1.18.0",
     "helmet": "^7.1.0",
-    "multer": "^1.4.5-lts.1"
+    "multer": "^1.4.5-lts.1",
+    "sharp": "^0.33.5"
   },
   "allowScripts": {
     "bcrypt@5.1.1": true
+  },
+  "devDependencies": {
+    "sharp": "^0.35.3"
   }
 }

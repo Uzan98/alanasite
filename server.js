@@ -15,6 +15,8 @@ const rateLimit  = require('express-rate-limit');
 const multer     = require('multer');
 const path       = require('path');
 const fs         = require('fs');
+let   sharp;
+try { sharp = require('sharp'); } catch { sharp = null; }
 
 const app  = express();
 const PORT = process.env.PORT || 3000;
@@ -505,9 +507,9 @@ app.post('/admin/save-content', requireAuth, verificarCsrf, (req, res) => {
   res.redirect('/admin');
 });
 
-// Upload de fotos (perfil/sobre)
+// Upload de fotos (perfil/sobre) — converte para WebP automaticamente
 app.post('/admin/upload', requireAuth, (req, res) => {
-  uploadFoto.single('foto')(req, res, (err) => {
+  uploadFoto.single('foto')(req, res, async (err) => {
     if (err instanceof multer.MulterError) {
       if (err.code === 'LIMIT_FILE_SIZE') return res.status(400).json({ erro: 'A imagem é muito grande. O limite é 5MB.' });
       return res.status(400).json({ erro: err.message });
@@ -515,7 +517,26 @@ app.post('/admin/upload', requireAuth, (req, res) => {
       return res.status(400).json({ erro: err.message });
     }
     if (!req.file) return res.status(400).json({ erro: 'Nenhum arquivo enviado.' });
-    const url = '/images/uploads/' + req.file.filename;
+
+    let filename = req.file.filename;
+    let filePath = req.file.path;
+
+    // Converte para WebP se sharp estiver disponível e o arquivo não for WebP
+    if (sharp && !filename.endsWith('.webp')) {
+      const baseName = path.basename(filename, path.extname(filename));
+      const webpName = baseName + '.webp';
+      const webpPath = path.join(UPLOADS_DIR, webpName);
+      try {
+        await sharp(filePath).webp({ quality: 82, effort: 6 }).toFile(webpPath);
+        fs.unlinkSync(filePath); // remove o arquivo original
+        filename = webpName;
+        filePath = webpPath;
+      } catch (convErr) {
+        console.warn('[upload] Falha ao converter para WebP:', convErr.message);
+      }
+    }
+
+    const url = '/images/uploads/' + filename;
     const content = lerJson(CONTENT_JSON) || {};
     const campo = req.body.campo; // 'fotoPerfil' ou 'fotoSobre'
     if (campo === 'fotoPerfil') content.identidade.fotoPerfil = url;
@@ -626,9 +647,9 @@ app.post('/admin/blog/salvar', requireAuth, verificarCsrf, (req, res) => {
   res.redirect('/admin/blog');
 });
 
-// Upload de imagem de capa do blog
+// Upload de imagem de capa do blog — converte para WebP automaticamente
 app.post('/admin/blog/upload-imagem', requireAuth, (req, res) => {
-  uploadBlogImg.single('imagem')(req, res, (err) => {
+  uploadBlogImg.single('imagem')(req, res, async (err) => {
     if (err instanceof multer.MulterError) {
       if (err.code === 'LIMIT_FILE_SIZE') return res.status(400).json({ erro: 'A imagem é muito grande. O limite é 5MB.' });
       return res.status(400).json({ erro: err.message });
@@ -636,7 +657,25 @@ app.post('/admin/blog/upload-imagem', requireAuth, (req, res) => {
       return res.status(400).json({ erro: err.message });
     }
     if (!req.file) return res.status(400).json({ erro: 'Nenhuma imagem enviada.' });
-    res.json({ url: '/blog/images/' + req.file.filename });
+
+    let filename = req.file.filename;
+    let filePath = req.file.path;
+
+    // Converte para WebP se sharp estiver disponível e o arquivo não for WebP
+    if (sharp && !filename.endsWith('.webp')) {
+      const baseName = path.basename(filename, path.extname(filename));
+      const webpName = baseName + '.webp';
+      const webpPath = path.join(BLOG_IMG_DIR, webpName);
+      try {
+        await sharp(filePath).webp({ quality: 82, effort: 6 }).toFile(webpPath);
+        fs.unlinkSync(filePath); // remove o arquivo original
+        filename = webpName;
+      } catch (convErr) {
+        console.warn('[upload-blog] Falha ao converter para WebP:', convErr.message);
+      }
+    }
+
+    res.json({ url: '/blog/images/' + filename });
   });
 });
 
