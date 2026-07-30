@@ -1,7 +1,0 @@
-perf: converter imagens para WebP (-70% no peso total)
-
-- Converte todos os JPG/PNG de uploads e blog/images para WebP
-- Atualiza referencias em index.html, blog HTMLs, blogs.json e content.json
-- server.js: uploads do admin agora convertem automaticamente para WebP
-- Adiciona script npm run optimize-images para uso futuro
-- Adiciona sharp como dependencia de producao
