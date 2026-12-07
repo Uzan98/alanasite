@@ -10,10 +10,10 @@ Principais buscas no Search Console (dez/2026): "odontopediatra sjc" (110 impres
 ## Feitos
 
 - [x] Pasta de dente com ou sem flúor para crianças — `pasta-de-dente-com-fluor-para-criancas` (2026-12-07)
+- [x] Doces nas festas e nas férias — `doces-nas-festas-e-ferias-dentes-das-criancas` (2026-12-07)
 
 ## Pendentes
 
-- [ ] Doces nas festas e nas férias: como proteger os dentes das crianças (sazonal: dezembro/janeiro)
 - [ ] O que faz um odontopediatra e quando levar a criança (busca "odontopediatra"; mencionar o atendimento em São José dos Campos)
 - [ ] Criança range os dentes dormindo: bruxismo infantil, quando é normal e quando investigar
 - [ ] Nascimento dos dentes dá febre? Sintomas reais e mitos
