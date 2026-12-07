@@ -155,8 +155,8 @@ function iniciarWhatsapp() {
   }
 
   var btnCta = document.getElementById('btnCtaFinal');
-  if (btnCtaFinal) {
-    btnCtaFinal.href = 'https://wa.me/' + waNum + '?text=' + encodeURIComponent('Olá! Li um artigo no blog e gostaria de agendar uma consulta.');
+  if (btnCta) {
+    btnCta.href = 'https://wa.me/' + waNum + '?text=' + encodeURIComponent('Olá! Li um artigo no blog e gostaria de agendar uma consulta.');
   }
 }
 
