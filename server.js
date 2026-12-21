@@ -149,38 +149,110 @@ function formatarData(dataStr) {
   return data.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' });
 }
 
+// Texto puro: sem tags HTML, sem números de referência (¹, <sup>1</sup>) e sem quebras de linha
+function textoPuro(html) {
+  return String(html || '')
+    .replace(/<sup>.*?<\/sup>/gi, '')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/[¹²³⁴⁵⁶⁷⁸⁹⁰]+(,[¹²³⁴⁵⁶⁷⁸⁹⁰]+)*/g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/\s+([.,;:!?])/g, '$1')
+    .trim();
+}
+
+// Resumo para as meta tags (o Google mostra ~155 caracteres)
+function resumoMeta(texto, max = 155) {
+  const t = textoPuro(texto);
+  if (t.length <= max) return t;
+  const corte = t.slice(0, max - 1);
+  return corte.slice(0, corte.lastIndexOf(' ')).replace(/[,;:.\s]+$/, '') + '…';
+}
+
+// Escapa texto para usar dentro de atributos HTML (content="...")
+function escAttr(s) {
+  return String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+// Extrai as perguntas e respostas da seção "Perguntas frequentes" do artigo
+function extrairFaq(html) {
+  const ini = String(html || '').search(/<h[12][^>]*>\s*Perguntas frequentes\s*<\/h[12]>/i);
+  if (ini < 0) return [];
+  let secao = html.slice(ini).replace(/^<h[12][^>]*>.*?<\/h[12]>/i, '');
+  const fim = secao.search(/<h[12][\s>]/i);
+  if (fim >= 0) secao = secao.slice(0, fim);
+  const faq = [];
+  const re = /<h3[^>]*>([\s\S]*?)<\/h3>([\s\S]*?)(?=<h3[\s>]|$)/gi;
+  let m;
+  while ((m = re.exec(secao))) {
+    const pergunta = textoPuro(m[1]);
+    const resposta = textoPuro(m[2]);
+    if (pergunta && resposta) faq.push({ pergunta, resposta });
+  }
+  return faq;
+}
+
 function gerarHtmlArtigo(artigo) {
   const dataFormatada = formatarData(artigo.date);
   const catsHtml = (artigo.categories || []).map(c => `<span class="blog-cat-tag">${c}</span>`).join('');
   const catsJson = JSON.stringify(artigo.categories || []);
+  const urlArtigo = `${SITE_URL}/blog/${artigo.slug}/`;
+  const descMeta = escAttr(resumoMeta(artigo.description));
+  const tituloAttr = escAttr(artigo.title.trim());
+  const faq = extrairFaq(artigo.content);
 
-  const schemaJson = JSON.stringify({
-    '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'Article',
-        '@id': `${SITE_URL}/blog/${artigo.slug}/`,
-        headline: artigo.title,
-        description: artigo.description,
-        image: { '@type': 'ImageObject', url: artigo.coverImage.startsWith('http') ? artigo.coverImage : `${SITE_URL}${artigo.coverImage}` },
-        datePublished: artigo.date,
-        dateModified: artigo.dateModified || artigo.date,
-        author: { '@type': 'Person', name: artigo.author, url: SITE_URL },
-        publisher: { '@type': 'Person', name: artigo.author, url: SITE_URL },
-        mainEntityOfPage: { '@type': 'WebPage', '@id': `${SITE_URL}/blog/${artigo.slug}/` },
-        inLanguage: 'pt-BR',
-        keywords: (artigo.categories || []).join(', '),
+  const grafo = [
+    {
+      '@type': 'Article',
+      '@id': urlArtigo,
+      headline: artigo.title.trim(),
+      description: textoPuro(artigo.description),
+      image: { '@type': 'ImageObject', url: artigo.coverImage.startsWith('http') ? artigo.coverImage : `${SITE_URL}${artigo.coverImage}` },
+      datePublished: artigo.date,
+      dateModified: artigo.dateModified || artigo.date,
+      // Liga o artigo à dentista e ao consultório descritos na página inicial
+      author: {
+        '@type': 'Person',
+        '@id': `${SITE_URL}/#alana`,
+        name: artigo.author,
+        url: `${SITE_URL}/#sobre`,
+        jobTitle: 'Cirurgiã-dentista com foco em odontopediatria',
       },
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
-          { '@type': 'ListItem', position: 2, name: 'Blog', item: `${SITE_URL}/blog/` },
-          { '@type': 'ListItem', position: 3, name: artigo.title, item: `${SITE_URL}/blog/${artigo.slug}/` },
-        ],
+      publisher: {
+        '@type': 'Dentist',
+        '@id': `${SITE_URL}/#dentista`,
+        name: 'Dra. Alana Chineider Librelon - Odontopediatria',
+        url: `${SITE_URL}/`,
       },
-    ],
-  }, null, 2);
+      mainEntityOfPage: { '@type': 'WebPage', '@id': urlArtigo },
+      inLanguage: 'pt-BR',
+      keywords: (artigo.categories || []).join(', '),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+        { '@type': 'ListItem', position: 2, name: 'Blog', item: `${SITE_URL}/blog/` },
+        { '@type': 'ListItem', position: 3, name: artigo.title.trim(), item: urlArtigo },
+      ],
+    },
+  ];
+
+  if (faq.length) {
+    grafo.push({
+      '@type': 'FAQPage',
+      '@id': `${urlArtigo}#perguntas-frequentes`,
+      inLanguage: 'pt-BR',
+      mainEntity: faq.map(f => ({
+        '@type': 'Question',
+        name: f.pergunta,
+        acceptedAnswer: { '@type': 'Answer', text: f.resposta },
+      })),
+    });
+  }
+
+  // "<" escapado para o JSON nunca fechar a tag <script> por acidente
+  const schemaJson = JSON.stringify({ '@context': 'https://schema.org', '@graph': grafo }, null, 2).replace(/</g, '\\u003c');
 
   const ogImage = artigo.coverImage.startsWith('http') ? artigo.coverImage : `${SITE_URL}${artigo.coverImage}`;
 
@@ -190,14 +262,14 @@ function gerarHtmlArtigo(artigo) {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${artigo.title} | Blog Dra. Alana Chineider Librelon</title>
-  <meta name="description" content="${artigo.description}">
+  <meta name="description" content="${descMeta}">
   <meta name="author" content="${artigo.author}">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="${SITE_URL}/blog/${artigo.slug}/">
   <meta property="og:type" content="article">
   <meta property="og:url" content="${SITE_URL}/blog/${artigo.slug}/">
-  <meta property="og:title" content="${artigo.title}">
-  <meta property="og:description" content="${artigo.description}">
+  <meta property="og:title" content="${tituloAttr}">
+  <meta property="og:description" content="${descMeta}">
   <meta property="og:image" content="${ogImage}">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:site_name" content="Dra. Alana Chineider Librelon - Odontopediatria">
@@ -205,8 +277,8 @@ function gerarHtmlArtigo(artigo) {
   <meta property="article:author" content="${artigo.author}">
   ${(artigo.categories || []).map(c => `<meta property="article:tag" content="${c}">`).join('\n  ')}
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="${artigo.title}">
-  <meta name="twitter:description" content="${artigo.description}">
+  <meta name="twitter:title" content="${tituloAttr}">
+  <meta name="twitter:description" content="${descMeta}">
   <meta name="twitter:image" content="${ogImage}">
   <link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">

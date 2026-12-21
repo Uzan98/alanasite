@@ -41,28 +41,29 @@ function popularMeta(c) {
   setMeta('meta[name="twitter:title"]',       'content', c.meta.siteTitle);
   setMeta('meta[name="twitter:description"]', 'content', c.meta.metaDescription);
 
-  // Schema.org JSON-LD para SEO local
+  // Schema.org: os dados do consultório (Dentist) ficam fixos no <head> do index.html.
+  // Aqui só montamos as perguntas frequentes (FAQPage) a partir do content.json,
+  // para que fiquem sempre iguais às perguntas mostradas na página.
   const schemaEl = document.getElementById('schemaOrg');
-  if (schemaEl) {
+  if (schemaEl && Array.isArray(c.faq) && c.faq.length) {
+    var semTags = function(html) {
+      var div = document.createElement('div');
+      div.innerHTML = html || '';
+      return (div.textContent || '').replace(/\s+/g, ' ').trim();
+    };
     schemaEl.textContent = JSON.stringify({
       '@context': 'https://schema.org',
-      '@type': 'Dentist',
-      'name': c.identidade.nome,
-      'description': c.meta.metaDescription,
-      'image': c.identidade.fotoPerfil,
-      'medicalSpecialty': 'Pediatric Dentistry',
-      'telephone': c.contato.telefone,
-      'email': c.contato.email,
-      'address': {
-        '@type': 'PostalAddress',
-        'streetAddress': c.contato.endereco,
-        'addressLocality': c.meta.cidade,
-        'addressRegion': c.meta.estado,
-        'addressCountry': 'BR',
-      },
-      'openingHours': c.contato.horario,
-      'url': '/',
-    });
+      '@type': 'FAQPage',
+      '@id': 'https://draalanalibrelon.com.br/#faq',
+      'inLanguage': 'pt-BR',
+      'mainEntity': c.faq.map(function(item) {
+        return {
+          '@type': 'Question',
+          'name': semTags(item.pergunta),
+          'acceptedAnswer': { '@type': 'Answer', 'text': semTags(item.resposta) },
+        };
+      }),
+    }).replace(/</g, '\\u003c');
   }
 }
 

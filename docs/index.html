@@ -44,28 +44,84 @@
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "Dentist",
-  "name": "Dra. Alana Chineider Librelon",
-  "description": "Cirurgiã-dentista especializada em odontopediatria. Atendimento humanizado para bebês, crianças e adolescentes.",
-  "image": "https://draalanalibrelon.com.br/images/uploads/fotoPerfil-1783137771451.webp",
-  "medicalSpecialty": "Pediatric Dentistry",
-  "telephone": "(12) 98220-3216",
-  "email": "lana.chlib@gmail.com",
-  "url": "https://draalanalibrelon.com.br/",
-  "address": {
-    "@type": "PostalAddress",
-    "addressLocality": "São José dos Campos",
-    "addressRegion": "SP",
-    "addressCountry": "BR"
-  },
-  "openingHours": "Mo-Fr 08:00-18:00",
-  "sameAs": [
-    "https://instagram.com/dra.alanalibrelon"
+  "@graph": [
+    {
+      "@type": "Dentist",
+      "@id": "https://draalanalibrelon.com.br/#dentista",
+      "name": "Dra. Alana Chineider Librelon - Odontopediatria",
+      "description": "Odontopediatria em São José dos Campos - SP: atendimento humanizado para bebês, crianças e adolescentes com a Dra. Alana Chineider Librelon.",
+      "url": "https://draalanalibrelon.com.br/",
+      "image": "https://draalanalibrelon.com.br/images/uploads/fotoPerfil-1783137771451.webp",
+      "telephone": "+55 12 98220-3216",
+      "email": "lana.chlib@gmail.com",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Av. Professor Sebastião Paulo de Toledo Pontes, 185 - Vila Industrial",
+        "addressLocality": "São José dos Campos",
+        "addressRegion": "SP",
+        "postalCode": "12220-380",
+        "addressCountry": "BR"
+      },
+      "geo": {
+        "@type": "GeoCoordinates",
+        "latitude": -23.17756,
+        "longitude": -45.86304
+      },
+      "areaServed": {
+        "@type": "City",
+        "name": "São José dos Campos"
+      },
+      "medicalSpecialty": [
+        "https://schema.org/Dentistry",
+        "https://schema.org/Pediatric"
+      ],
+      "openingHoursSpecification": [
+        {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday"
+          ],
+          "opens": "08:00",
+          "closes": "18:00"
+        }
+      ],
+      "employee": {
+        "@id": "https://draalanalibrelon.com.br/#alana"
+      },
+      "sameAs": [
+        "https://instagram.com/dra.alanalibrelon"
+      ]
+    },
+    {
+      "@type": "Person",
+      "@id": "https://draalanalibrelon.com.br/#alana",
+      "name": "Dra. Alana Chineider Librelon",
+      "jobTitle": "Cirurgiã-dentista com foco em odontopediatria",
+      "url": "https://draalanalibrelon.com.br/#sobre",
+      "image": "https://draalanalibrelon.com.br/images/uploads/fotoPerfil-1783137771451.webp",
+      "worksFor": {
+        "@id": "https://draalanalibrelon.com.br/#dentista"
+      },
+      "knowsAbout": [
+        "Odontopediatria",
+        "Saúde bucal infantil",
+        "Odontologia para bebês",
+        "Prevenção de cárie",
+        "Traumatismo dental"
+      ],
+      "sameAs": [
+        "https://instagram.com/dra.alanalibrelon"
+      ]
+    }
   ]
 }
 </script>
 
-  <!-- Schema.org dinâmico (atualizado pelo JS com dados do content.json) -->
+  <!-- Perguntas frequentes (FAQPage), montado pelo JS a partir do content.json -->
   <script type="application/ld+json" id="schemaOrg"></script>
 </head>
 

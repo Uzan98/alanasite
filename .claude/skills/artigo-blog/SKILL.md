@@ -23,7 +23,9 @@ Search Console são "odontopediatra sjc", "dentista infantil sjc", "odontopediat
   as respostas de IA costumam citar trechos curtos e objetivos;
 - usar subtítulos em forma de pergunta (`<h1>` para seções, `<h2>`/`<h3>` para subseções, igual aos posts atuais);
 - ter listas e passos claros, números concretos (idades, quantidades) e linguagem simples;
-- ter a seção **"Perguntas frequentes"** com 3 a 5 perguntas em `<h3>` e respostas curtas;
+- ter a seção **"Perguntas frequentes"** com 3 a 5 perguntas em `<h3>` e respostas curtas em `<p>`.
+  O título da seção tem de ser exatamente `<h1>Perguntas frequentes</h1>`: o gerador lê essa seção e
+  marca as perguntas para o Google (dados estruturados FAQPage) automaticamente;
 - citar fontes confiáveis (SBP, ABOPED, Ministério da Saúde, AAPD, EAPD, Cochrane, artigos científicos)
   com números sobrescritos (`<sup>1</sup>`) e a lista em "Referências";
 - mencionar **São José dos Campos** de forma natural uma vez, perto do fim
@@ -43,7 +45,8 @@ Search Console são "odontopediatra sjc", "dentista infantil sjc", "odontopediat
    português do Brasil, 1.200 a 1.800 palavras. Campos do objeto em `blogs.json`:
    - `slug`: curto, sem acentos, com a palavra-chave principal;
    - `title`: pergunta que os pais pesquisam, até ~70 caracteres se possível;
-   - `description`: 2 a 4 frases (vira a introdução da página e a meta description);
+   - `description`: 2 a 4 frases. Vira a introdução da página e, resumida em ~155 caracteres, a meta
+     description que aparece no Google: por isso a **primeira frase** deve dizer sozinha do que o artigo trata;
    - `date` e `dateModified`: data de hoje (AAAA-MM-DD);
    - `author`: "Dra. Alana Chineider Librelon";
    - `coverImage`: `/blog/images/<slug>.webp`; `coverImageAlt`: descrição da capa;
